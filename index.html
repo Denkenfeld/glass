@@ -25,6 +25,9 @@
             overflow: hidden;
             color: var(--text-main);
             transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            /* Verhindert Text-Selektion global */
+            -webkit-user-select: none;
+            user-select: none;
         }
 
         .swiper-container {
@@ -223,6 +226,9 @@
             overflow-y: auto;
             display: flex;
             flex-direction: column;
+            /* Erlaube Text-Selektion in Content-Bereichen */
+            -webkit-user-select: text;
+            user-select: text;
         }
 
         body.mode-workspace .card.active-card {
@@ -280,6 +286,10 @@
             background: white; box-shadow: 0 10px 25px rgba(0, 150, 80, 0.3);
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; position: relative;
+            /* Verhindert Text-Selektion */
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
         }
         
         .progress-ring {
@@ -307,6 +317,11 @@
             font-weight: bold; cursor: pointer; color: white;
             box-shadow: 0 10px 25px rgba(0,0,0,0.2); font-size: 1.2rem;
             transition: transform 0.2s;
+            /* NEU: Verhindert Text-Selektion auf Buttons */
+            -webkit-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
         }
         .edit-btn:active { transform: scale(0.9); }
 
@@ -383,7 +398,12 @@
         }
 
         body.view-minimized .swiper-container { align-items: flex-start; padding-top: 60px; }
-        body.view-minimized .card { height: 180px; cursor: pointer; }
+        
+        /* GEÄNDERT: Höhere Karte für symmetrische Abstände */
+        body.view-minimized .card { 
+            height: 190px; /* war 180px, jetzt höher für unteren Padding */
+            cursor: pointer; 
+        }
         
         body.view-minimized .card-top {
             max-height: 300px; opacity: 1; pointer-events: auto;
@@ -540,15 +560,18 @@
         function startPress(e) {
             if(document.body.classList.contains('view-minimized')) return;
             
+            // Verhindere default touch behavior
+            if(e.cancelable) e.preventDefault();
+            
             ring.classList.add('active');
             setTimeout(() => ring.classList.add('animating'), 50);
             
             expansionCircle.classList.add('active');
             
-            timer = setTimeout(() => toggleWorkspace(true), 1000);  // GEÄNDERT: 2000 -> 1000
+            timer = setTimeout(() => toggleWorkspace(true), 1000);
         }
 
-        function cancelPress() {
+        function cancelPress(e) {
             clearTimeout(timer); 
             ring.classList.remove('active'); 
             ring.classList.remove('animating');
