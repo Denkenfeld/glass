@@ -45,6 +45,11 @@
         }
         .swiper-container::-webkit-scrollbar { display: none; }
 
+        /* Container wird blockiert wenn eine Karte expanded ist */
+        body.has-expanded-card .swiper-container {
+            overflow: hidden;
+        }
+
         .card {
             flex-shrink: 0;
             width: 100%; 
@@ -60,7 +65,7 @@
             display: flex; 
             flex-direction: column; 
             overflow: hidden;
-            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .card.is-signed {
@@ -68,11 +73,32 @@
             border: 2px solid #fbbf24;
         }
 
+        /* EXPANDED STATE - Fullscreen! */
+        .card.expanded {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            max-width: none;
+            height: 100vh;
+            border-radius: 0;
+            z-index: 1000;
+            margin: 0;
+        }
+
+        /* Edit Mode für expanded card - ROTER RAND */
+        .card.expanded.active-edit-card {
+            border: 3px solid #ef4444;
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.3);
+        }
+
         .card-top {
             flex: 0 0 auto; padding: 25px;
             display: flex; flex-direction: column; gap: 20px;
             max-height: 0; opacity: 0; pointer-events: none;
-            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
             transform-origin: top;
             overflow: hidden;
         }
@@ -140,7 +166,7 @@
             justify-content: space-between;
             z-index: 50;
             opacity: 1;
-            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
             cursor: pointer;
         }
 
@@ -190,16 +216,16 @@
             background: var(--emerald-accent);
         }
 
-        body.mode-card-edit .card-edit-btn {
+        body.mode-card-edit .card.active-edit-card .card-edit-btn {
             opacity: 1;
             pointer-events: auto;
         }
 
-        body.mode-card-edit .card-edit-btn.delete {
+        body.mode-card-edit .card.active-edit-card .card-edit-btn.delete {
             left: -55px;
         }
 
-        body.mode-card-edit .card-edit-btn.duplicate {
+        body.mode-card-edit .card.active-edit-card .card-edit-btn.duplicate {
             right: -55px;
         }
 
@@ -218,7 +244,7 @@
             padding-right: 20px;
             height: auto;
             align-items: center;
-            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
             z-index: 20;
         }
         .hole {
@@ -259,7 +285,7 @@
             border-radius: 24px;
             position: relative; 
             overflow: hidden;
-            transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         .slider-track {
@@ -290,7 +316,7 @@
             background: rgba(255,255,255,0.9);
         }
 
-        body.mode-card-edit .card {
+        body.mode-card-edit .card.active-edit-card:not(.expanded) {
             transform: scale(0.95);
             box-shadow: 0 0 0 3px var(--emerald-accent);
         }
@@ -317,8 +343,8 @@
         }
 
         body.mode-card-edit .expansion-circle.active {
-            border-color: rgba(16, 185, 129, 0.6);
-            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(239, 68, 68, 0.6);
+            background: rgba(239, 68, 68, 0.1);
         }
 
         @keyframes expandCircle {
@@ -350,7 +376,7 @@
             font-weight: 300;
             cursor: pointer;
             box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
-            z-index: 100;
+            z-index: 1100;
             opacity: 0;
             pointer-events: none;
             transform: scale(0.5);
@@ -375,7 +401,7 @@
             position: fixed; 
             bottom: 30px; 
             right: 30px; 
-            z-index: 100; 
+            z-index: 1100; 
             transition: all 0.5s; 
         }
         
@@ -388,6 +414,21 @@
             user-select: none;
             touch-action: manipulation;
         }
+
+        /* FAB Icon wechselt wenn expanded card */
+        .fab .fab-icon-grid {
+            display: block;
+        }
+        .fab .fab-icon-edit {
+            display: none;
+        }
+
+        body.has-expanded-card .fab .fab-icon-grid {
+            display: none;
+        }
+        body.has-expanded-card .fab .fab-icon-edit {
+            display: block;
+        }
         
         .progress-ring {
             position: absolute; top: -3px; left: -3px; width: 66px; height: 66px;
@@ -395,15 +436,25 @@
         }
         .progress-ring.active { opacity: 1; }
         .progress-ring circle {
-            fill: none; stroke: var(--emerald-accent); stroke-width: 4;
+            fill: none; stroke-width: 4;
             stroke-dasharray: 207; stroke-dashoffset: 207;
             transition: stroke-dashoffset 2s linear;
         }
+        
+        /* Progress Ring Farbe ändert sich */
+        .progress-ring circle {
+            stroke: var(--emerald-accent);
+        }
+        
+        body.has-expanded-card .progress-ring circle {
+            stroke: #ef4444;
+        }
+
         .progress-ring.animating circle { stroke-dashoffset: 0; }
 
         .edit-buttons {
             position: fixed; bottom: 30px; right: 30px; 
-            display: flex; gap: 15px; z-index: 100;
+            display: flex; gap: 15px; z-index: 1100;
             pointer-events: none; opacity: 0; transform: translateY(20px);
             transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
@@ -550,6 +601,11 @@
         body.mode-card-edit .card.minimized {
             height: 190px !important;
         }
+
+        /* Expanded Card beherrscht den Screen */
+        .card.expanded .card-body {
+            margin: 140px 15px 15px 15px;
+        }
         
     </style>
 </head>
@@ -560,9 +616,15 @@
     <button class="add-card-btn" onclick="createNewCard()">+</button>
 
     <div class="fab-container"><div class="fab" id="fab">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Grid Icon für minimierte Karten -->
+        <svg class="fab-icon-grid" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
             <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <!-- Edit Icon für expanded card -->
+        <svg class="fab-icon-edit" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
         </svg>
         <svg class="progress-ring" id="progressRing"><circle cx="33" cy="33" r="33"></circle></svg>
     </div></div>
@@ -574,9 +636,9 @@
 
     <div class="swiper-container" id="cardContainer">
 
-        <div class="card minimized active-card" id="card-1" data-card-id="1" onclick="expandCard(event, this)">
+        <div class="card minimized active-card" id="card-1" data-card-id="1">
             
-            <div class="top-bar" onclick="closeCard(event, this)">
+            <div class="top-bar" onclick="closeCardFromTopBar(event, this)">
                 <div class="top-bar-date">
                     <span class="date-badge">6.FEB</span>
                 </div>
@@ -590,7 +652,7 @@
                 </div>
             </div>
 
-            <div class="card-top">
+            <div class="card-top" onclick="expandCard(event, this.parentElement)">
                 <div class="top-row">
                     <div class="top-row-left">
                         <span class="date-badge">6.FEB</span>
@@ -683,7 +745,8 @@
         let timer; 
         let isWorkspace = false;
         let isCardEdit = false;
-        let currentIndex = 0;
+        let currentExpandedCard = null;
+        let activeEditCardId = null;
         let cardCounter = 1;
         const totalTabs = 5;
         const titles = ['Kalender', 'Unterschrift', 'Patient', 'Leistungen', 'Standort'];
@@ -694,12 +757,19 @@
         fab.addEventListener('mouseup', cancelPress);
         fab.addEventListener('mouseleave', cancelPress);
         
-        fab.addEventListener('click', () => { 
+        fab.addEventListener('click', (e) => { 
             if(!isWorkspace && !isCardEdit) {
-                // Alle Karten minimieren/maximieren
-                document.querySelectorAll('.card').forEach(card => {
-                    card.classList.toggle('minimized');
-                });
+                const hasExpanded = document.querySelector('.card.expanded');
+                
+                if(hasExpanded) {
+                    // Kurzer Klick bei expanded: Karte schließen
+                    closeCard(hasExpanded);
+                } else {
+                    // Alle Karten minimieren/maximieren
+                    document.querySelectorAll('.card').forEach(card => {
+                        card.classList.toggle('minimized');
+                    });
+                }
             }
         });
 
@@ -707,15 +777,20 @@
             if(e.cancelable) e.preventDefault();
             
             const hasMinimized = document.querySelector('.card.minimized');
+            const hasExpanded = document.querySelector('.card.expanded');
             
             ring.classList.add('active');
             setTimeout(() => ring.classList.add('animating'), 50);
             
             expansionCircle.classList.add('active');
             
-            if(hasMinimized) {
+            if(hasExpanded && !isCardEdit) {
+                // Long press auf expanded card -> Card Edit Mode
+                activeEditCardId = currentExpandedCard.getAttribute('data-card-id');
                 timer = setTimeout(() => toggleCardEdit(true), 1000);
-            } else {
+            } else if(hasMinimized && !hasExpanded) {
+                timer = setTimeout(() => toggleCardEdit(true), 1000);
+            } else if(!hasMinimized && !hasExpanded) {
                 timer = setTimeout(() => toggleWorkspace(true), 1000);
             }
         }
@@ -750,9 +825,20 @@
             isCardEdit = active;
             if(active) {
                 document.body.classList.add('mode-card-edit');
+                
+                if(currentExpandedCard) {
+                    currentExpandedCard.classList.add('active-edit-card');
+                    activeEditCardId = currentExpandedCard.getAttribute('data-card-id');
+                }
+                
                 if(navigator.vibrate) navigator.vibrate(50);
             } else {
                 document.body.classList.remove('mode-card-edit');
+                
+                document.querySelectorAll('.card.active-edit-card').forEach(card => {
+                    card.classList.remove('active-edit-card');
+                });
+                activeEditCardId = null;
             }
             ring.classList.remove('active'); 
             ring.classList.remove('animating');
@@ -764,10 +850,20 @@
             toggleCardEdit(false);
         }
 
-        function closeCard(e, cardElement) {
+        function closeCardFromTopBar(e, topBarElement) {
             e.stopPropagation();
-            if(!isCardEdit && !cardElement.classList.contains('minimized')) {
+            const cardElement = topBarElement.closest('.card');
+            if(!isCardEdit && cardElement.classList.contains('expanded')) {
+                closeCard(cardElement);
+            }
+        }
+
+        function closeCard(cardElement) {
+            if(!cardElement.classList.contains('minimized')) {
+                cardElement.classList.remove('expanded');
                 cardElement.classList.add('minimized');
+                document.body.classList.remove('has-expanded-card');
+                currentExpandedCard = null;
             }
         }
 
@@ -805,12 +901,15 @@
             
             if(cardElement.classList.contains('minimized')) {
                 if(!e.target.closest('.hole') && !e.target.closest('button') && !e.target.closest('.card-edit-btn')) {
-                    cardElement.classList.remove('minimized');
+                    document.querySelectorAll('.card.expanded').forEach(card => {
+                        card.classList.remove('expanded');
+                        card.classList.add('minimized');
+                    });
                     
-                    // Scroll zur Karte
-                    setTimeout(() => {
-                        cardElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 100);
+                    cardElement.classList.remove('minimized');
+                    cardElement.classList.add('expanded');
+                    document.body.classList.add('has-expanded-card');
+                    currentExpandedCard = cardElement;
                     
                     e.stopPropagation();
                 }
@@ -837,15 +936,24 @@
             newCard.setAttribute('data-card-id', cardCounter);
             newCard.id = 'card-' + cardCounter;
             newCard.classList.add('minimized');
+            newCard.classList.remove('expanded');
+            newCard.classList.remove('active-edit-card');
             
-            newCard.onclick = (e) => expandCard(e, newCard);
+            const cardTop = newCard.querySelector('.card-top');
+            if(cardTop) {
+                cardTop.onclick = (e) => expandCard(e, newCard);
+            }
+            
+            const topBar = newCard.querySelector('.top-bar');
+            if(topBar) {
+                topBar.onclick = (e) => closeCardFromTopBar(e, topBar);
+            }
             
             const deleteBtn = newCard.querySelector('.card-edit-btn.delete');
             const duplicateBtn = newCard.querySelector('.card-edit-btn.duplicate');
             if(deleteBtn) deleteBtn.onclick = (e) => deleteCard(e, cardCounter);
             if(duplicateBtn) duplicateBtn.onclick = (e) => duplicateCard(e, cardCounter);
             
-            // IDs aktualisieren
             const sliderTrack = newCard.querySelector('.slider-track');
             if(sliderTrack) sliderTrack.id = 'sliderTrack-' + cardCounter;
             
@@ -867,10 +975,9 @@
             newCard.className = 'card minimized';
             newCard.setAttribute('data-card-id', cardCounter);
             newCard.id = 'card-' + cardCounter;
-            newCard.onclick = (e) => expandCard(e, newCard);
             
             newCard.innerHTML = `
-                <div class="top-bar" onclick="closeCard(event, this.parentElement)">
+                <div class="top-bar" onclick="closeCardFromTopBar(event, this)">
                     <div class="top-bar-date"><span class="date-badge">NEU</span></div>
                     <div class="top-bar-name">
                         Neue Karte
@@ -879,7 +986,7 @@
                     </div>
                     <div class="top-bar-status"><span class="status-pill">Offen</span></div>
                 </div>
-                <div class="card-top">
+                <div class="card-top" onclick="expandCard(event, this.parentElement)">
                     <div class="top-row">
                         <div class="top-row-left">
                             <span class="date-badge">NEU</span>
@@ -1002,5 +1109,6 @@
             setTimeout(() => initSignatureCanvas(1), 200);
         });
     </script>
+
 </body>
 </html>
